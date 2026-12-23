@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04 # its ffmpeg package is new enough; ubuntu-24.04 has 6.1
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      # Tests skip themselves when a tool is missing, so a missing or old tool must stop the job here.
+      # VF_REQUIRE_TOOLS=1 is not used: it would also require the optional face detector.
+      - name: Check tools
+        run: |
+          ffmpeg -version | sed -n 1p
+          ffprobe -version | sed -n 1p
+          python3 --version
+          major="$(ffmpeg -version | sed -nE '1s/^ffmpeg version n?([0-9]+).*/\1/p')"
+          test "${major:-0}" -ge 7
+      - name: Install Remotion
+        run: npm ci --no-audit --no-fund
+        working-directory: promo
+      - run: npm test

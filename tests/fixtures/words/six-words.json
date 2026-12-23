@@ -1,0 +1,10 @@
+{
+  "words": [
+    { "word": "w1", "start": 0.0, "end": 0.4, "speaker": 0, "speaker_confidence": 0.91 },
+    { "word": "w2", "start": 0.4, "end": 0.8, "speaker": 0, "speaker_confidence": 0.88 },
+    { "word": "w3", "start": 0.8, "end": 0.8, "speaker": null, "speaker_confidence": null },
+    { "word": "w4", "start": 1.6, "end": 1.6, "speaker": null, "speaker_confidence": null },
+    { "word": "w5", "start": 1.6, "end": 2.0, "speaker": 1, "speaker_confidence": 0.79 },
+    { "word": "w6", "start": 2.0, "end": 2.4, "speaker": null, "speaker_confidence": null }
+  ]
+}

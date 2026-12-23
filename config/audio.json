@@ -1,0 +1,9 @@
+{
+  "_doc": "Loudness target for cut.mjs: two-pass loudnorm. A clip further than tolerance_lu from the target is rejected.",
+  "loudnorm": {
+    "I": -14,
+    "TP": -1,
+    "LRA": 11
+  },
+  "tolerance_lu": 1
+}

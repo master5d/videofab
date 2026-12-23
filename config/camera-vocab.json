@@ -1,0 +1,342 @@
+{
+  "_doc": "Camera moves, time effects, transitions, shot sizes and angles with one line on why each is used. Read by scripts/lib/camera-vocab.mjs. The terms are general film vocabulary.",
+  "schema": "camera-vocab/v1",
+  "max_moves": 2,
+  "sources": {
+    "reference": "general film vocabulary",
+    "extensions": "general film vocabulary",
+    "size_angle": "general film vocabulary"
+  },
+  "move": [
+    {
+      "id": "pan",
+      "term": "pan",
+      "origin": "reference",
+      "why": "осмотреть место, перевести взгляд",
+      "visible_when": "объекты расставлены по дуге за героем"
+    },
+    {
+      "id": "tilt",
+      "term": "tilt",
+      "origin": "reference",
+      "why": "раскрыть высоту и масштаб",
+      "visible_when": "над героем есть высокий объект"
+    },
+    {
+      "id": "dolly-in",
+      "term": "dolly in",
+      "origin": "reference",
+      "why": "сближение, рост напряжения",
+      "visible_when": "есть передний план, который проезжает мимо"
+    },
+    {
+      "id": "zoom-in",
+      "term": "zoom in",
+      "origin": "reference",
+      "why": "выхватить деталь, резкий акцент",
+      "visible_when": null
+    },
+    {
+      "id": "tracking",
+      "term": "tracking shot",
+      "origin": "reference",
+      "why": "путь, скорость, «мы рядом»",
+      "visible_when": "ближний план между камерой и героем"
+    },
+    {
+      "id": "orbit",
+      "term": "orbit",
+      "aliases": [
+        "arc shot"
+      ],
+      "origin": "reference",
+      "why": "герой в центре, раскрытие, триумф",
+      "visible_when": null
+    },
+    {
+      "id": "crane-up",
+      "term": "crane up",
+      "origin": "reference",
+      "why": "одиночество, масштаб, финал",
+      "visible_when": null
+    },
+    {
+      "id": "dolly-zoom",
+      "term": "dolly zoom",
+      "origin": "reference",
+      "why": "озарение, шок",
+      "visible_when": "далёкий фон, от 50 м"
+    },
+    {
+      "id": "rack-focus",
+      "term": "rack focus",
+      "origin": "reference",
+      "why": "переключить внимание, связать два объекта",
+      "visible_when": "два плана на разной глубине, ближний — крупный"
+    },
+    {
+      "id": "handheld",
+      "term": "handheld",
+      "origin": "reference",
+      "why": "документальность, тревога",
+      "visible_when": null
+    },
+    {
+      "id": "fpv",
+      "term": "FPV drone shot",
+      "origin": "reference",
+      "why": "азарт, погоня, открывающий кадр",
+      "visible_when": "близкие предметы вдоль пути"
+    },
+    {
+      "id": "dutch-angle",
+      "term": "dutch angle",
+      "origin": "reference",
+      "why": "растерянность, «мир сломался»",
+      "visible_when": null
+    },
+    {
+      "id": "static",
+      "term": "static",
+      "origin": "service",
+      "why": "камера не движется: у движения нет причины",
+      "visible_when": null
+    },
+    {
+      "id": "dolly-out",
+      "term": "dolly out",
+      "origin": "extension",
+      "why": "раскрыть, что вокруг героя; расставание, развязка",
+      "visible_when": "есть передний план, который отстаёт от камеры при отъезде, и за героем открывается место, которого зритель не видел"
+    },
+    {
+      "id": "zoom-out",
+      "term": "zoom out",
+      "origin": "extension",
+      "why": "от детали к общей картине: показать, где она находится",
+      "visible_when": "на широком конце кадра есть что раскрыть: деталь на старте читается частью большей сцены"
+    },
+    {
+      "id": "truck",
+      "term": "truck",
+      "aliases": [
+        "trucking shot"
+      ],
+      "origin": "extension",
+      "why": "провести взгляд вдоль ряда или по длине места, не поворачивая камеру",
+      "visible_when": "в кадре предметы на разной глубине: передний план проходит быстрее дальнего"
+    },
+    {
+      "id": "pedestal",
+      "term": "pedestal",
+      "origin": "extension",
+      "why": "показать высоту предмета по этажам, не наклоняя камеру; сменить уровень глаз",
+      "visible_when": "рядом с камерой протяжённый по вертикали объект: колонна, фасад, стеллаж, фигура"
+    },
+    {
+      "id": "crane-down",
+      "term": "crane down",
+      "origin": "extension",
+      "why": "спуск от обзора к герою: войти в сцену, сблизиться с человеком",
+      "visible_when": "сверху виден контекст (место, толпа, маршрут), который сменяется уровнем героя"
+    },
+    {
+      "id": "overhead",
+      "term": "overhead",
+      "aliases": [
+        "overhead shot"
+      ],
+      "origin": "extension",
+      "why": "увидеть расстановку целиком: схема, стол, маршрут",
+      "visible_when": "сцена читается на плоскости: стол, пол, карта, расставленные предметы"
+    },
+    {
+      "id": "pov",
+      "term": "POV shot",
+      "aliases": [
+        "point of view"
+      ],
+      "origin": "extension",
+      "why": "зритель смотрит глазами героя: погружение, вовлечение",
+      "visible_when": "в кадре есть то, на что герой смотрит и с чем действует: руки, предмет, цель"
+    }
+  ],
+  "time": [
+    {
+      "id": "slow-motion",
+      "term": "slow motion",
+      "origin": "reference",
+      "why": "пик действия, красота момента"
+    },
+    {
+      "id": "speed-ramp",
+      "term": "speed ramp",
+      "origin": "reference",
+      "why": "удар, прыжок, акцент на вершине"
+    },
+    {
+      "id": "time-lapse",
+      "term": "time-lapse",
+      "aliases": [
+        "timelapse"
+      ],
+      "origin": "reference",
+      "why": "прошло время, ожидание"
+    },
+    {
+      "id": "freeze-frame",
+      "term": "freeze frame",
+      "origin": "reference",
+      "why": "«вот этот момент», пауза для пояснения"
+    }
+  ],
+  "transition": [
+    {
+      "id": "jump-cut",
+      "term": "jump cut",
+      "origin": "reference",
+      "why": "ожидание, рваный ритм"
+    },
+    {
+      "id": "match-cut",
+      "term": "match cut",
+      "origin": "reference",
+      "why": "рифма двух сцен"
+    },
+    {
+      "id": "whip-pan",
+      "term": "whip pan",
+      "origin": "reference",
+      "why": "энергичный переход, «тем временем»"
+    },
+    {
+      "id": "cross-dissolve",
+      "term": "cross dissolve",
+      "origin": "reference",
+      "why": "мягкая смена места или времени"
+    },
+    {
+      "id": "wipe",
+      "term": "wipe",
+      "origin": "reference",
+      "why": "смена главы, «было и стало»"
+    },
+    {
+      "id": "smash-cut",
+      "term": "smash cut",
+      "origin": "reference",
+      "why": "шок, шутка, хук"
+    },
+    {
+      "id": "j-cut",
+      "term": "J-cut",
+      "origin": "reference",
+      "why": "звук зовёт в следующую сцену"
+    },
+    {
+      "id": "l-cut",
+      "term": "L-cut",
+      "origin": "reference",
+      "why": "эмоция не отпускает"
+    },
+    {
+      "id": "cut",
+      "term": "cut",
+      "origin": "service",
+      "why": "жёсткая склейка: основной стык, эффектные переходы — в 2–3 местах ролика"
+    }
+  ],
+  "size": [
+    {
+      "id": "extreme-wide",
+      "term": "extreme wide shot",
+      "abbr": "EWS",
+      "origin": "general",
+      "why": "где мы: место велико, герой мал или не виден"
+    },
+    {
+      "id": "wide",
+      "term": "wide shot",
+      "abbr": "WS",
+      "origin": "general",
+      "why": "герой целиком в окружении, расстановка места"
+    },
+    {
+      "id": "full",
+      "term": "full shot",
+      "abbr": "FS",
+      "origin": "general",
+      "why": "герой в рост: поза, походка, жест всем телом"
+    },
+    {
+      "id": "medium-wide",
+      "term": "medium wide shot",
+      "aliases": [
+        "cowboy shot"
+      ],
+      "abbr": "MWS",
+      "origin": "general",
+      "why": "от колен: поза и руки в кадре, ближе полного роста"
+    },
+    {
+      "id": "medium",
+      "term": "medium shot",
+      "abbr": "MS",
+      "origin": "general",
+      "why": "от пояса: жест и лицо читаются вместе, разговор"
+    },
+    {
+      "id": "medium-close-up",
+      "term": "medium close-up",
+      "abbr": "MCU",
+      "origin": "general",
+      "why": "от груди: беседа с эмоцией, лицо важнее жеста"
+    },
+    {
+      "id": "close-up",
+      "term": "close-up",
+      "abbr": "CU",
+      "origin": "general",
+      "why": "лицо: эмоция, реакция"
+    },
+    {
+      "id": "extreme-close-up",
+      "term": "extreme close-up",
+      "abbr": "ECU",
+      "origin": "general",
+      "why": "деталь: глаза, руки, предмет; акцент, напряжение"
+    }
+  ],
+  "angle": [
+    {
+      "id": "eye-level",
+      "term": "eye-level angle",
+      "origin": "general",
+      "why": "на равных со зрителем: нейтрально, документально"
+    },
+    {
+      "id": "high-angle",
+      "term": "high angle",
+      "origin": "general",
+      "why": "герой кажется меньше и слабее; обзор обстановки"
+    },
+    {
+      "id": "low-angle",
+      "term": "low angle",
+      "origin": "general",
+      "why": "герой кажется больше и сильнее: величие, угроза"
+    },
+    {
+      "id": "birds-eye",
+      "term": "bird's-eye view",
+      "origin": "general",
+      "why": "камера высоко над сценой, взгляд вниз: схема, маршрут, расстановка"
+    },
+    {
+      "id": "worms-eye",
+      "term": "worm's-eye view",
+      "origin": "general",
+      "why": "снизу вверх от самой земли: рост, мощь, необычная перспектива"
+    }
+  ]
+}

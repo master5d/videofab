@@ -1,0 +1,8 @@
+{
+  "words": [
+    { "word": "w1", "start": 0.0, "end": 0.4, "speaker": 0, "speaker_confidence": 0.91 },
+    { "word": "w2", "start": 0.4, "end": 0.8, "speaker": 0, "speaker_confidence": 0.88 },
+    { "word": "w3", "start": 1.2, "end": 1.6, "speaker": 0, "speaker_confidence": 0.85 },
+    { "word": "w4", "start": 0.9, "end": 1.1, "speaker": 1, "speaker_confidence": 0.79 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "source": "transcript.json",
+  "model": "fixture",
+  "clips": [
+    { "start": 1, "end": 5, "title": "Первый", "hook": "Крючок первого", "description": "Суть первого", "tags": ["a"], "score": 90, "cta": "Ссылка в профиле" },
+    { "start": 0.5, "end": 4.5, "title": "Второй", "hook": "Крючок второго", "description": "Суть второго", "tags": ["b"], "score": 55 },
+    { "start": 2, "end": 5, "title": "Слабый", "hook": "Крючок слабого", "description": "Суть слабого", "tags": [], "score": 30, "cta": "Запишись на разбор" },
+    { "start": 1, "end": 3, "title": "Без оценки", "hook": null, "description": null, "score": null, "cta": null }
+  ]
+}

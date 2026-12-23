@@ -1,0 +1,265 @@
+{
+  "schema": "review-moves/v1",
+  "rules": {
+    "statuses": [
+      "open",
+      "addressed",
+      "closed"
+    ],
+    "agent_may_set": [
+      "addressed"
+    ],
+    "closed_by": "owner",
+    "refusal_exit": 2,
+    "unverified_exit": 3,
+    "owner_wait_exit": 4,
+    "after_tighten_pauses": {
+      "refuse": [
+        "shift_start",
+        "shift_end",
+        "reframe",
+        "fix_loudness"
+      ],
+      "reason": "До решения владельца cut отказывает поверх укороченной версии: пересборка из исходника вернула бы паузы."
+    },
+    "result_before": "fail",
+    "addressed_after": {
+      "machine": "pass",
+      "owner_clip": "awaiting_owner"
+    }
+  },
+  "aspects": {
+    "bounds": {
+      "facts": [
+        "start",
+        "end"
+      ],
+      "note": "границы клипа в исходнике (sidecar start/end)"
+    },
+    "layout": {
+      "facts": [
+        "layout",
+        "crop_x"
+      ],
+      "note": "раскладка кадра 9:16 и центр окна кропа"
+    },
+    "loudness": {
+      "facts": [],
+      "note": "громкость звука; при смене границ пересчитывается сама, поэтому равенство полей не проверяется — владелец слышит на клипе сравнения"
+    },
+    "pace": {
+      "facts": []
+    },
+    "captions": {
+      "facts": [],
+      "note": "положение и стиль вшитых титров; реплики и их время следуют за границами клипа (cut пересобирает srt по новому отрезку) и за темпом, поэтому отдельно не обещаются; полей в sidecar пока нет, судит владелец на клипе сравнения"
+    },
+    "hook": {
+      "facts": [
+        "hook"
+      ],
+      "note": "текст хук-титра из sidecar; слова меняются только в исходных данных"
+    }
+  },
+  "moves": [
+    {
+      "name": "shift_start",
+      "changes": "Начало клипа в исходнике сдвигается на args.by секунд (минус — раньше); конец, раскладка и всё остальное остаются.",
+      "station": {
+        "file": "scripts/cut.mjs",
+        "invoke": "node scripts/cut.mjs <segments.json> <source> --only NN --new-version --start <sidecar.start основы + args.by>"
+      },
+      "at": "moment",
+      "at_role": "pointer",
+      "args": {
+        "by": {
+          "type": "number"
+        }
+      },
+      "touches": [
+        "bounds"
+      ],
+      "reach": {
+        "fresh_clip": true
+      },
+      "check": {
+        "kind": "machine",
+        "needs": [],
+        "computed_by": [
+          {
+            "module": "scripts/lib/requests.mjs",
+            "fn": "factsMatch",
+            "status": "exists"
+          },
+          {
+            "module": "scripts/lib/clip-bounds.mjs",
+            "fn": "snapStart",
+            "status": "exists"
+          }
+        ],
+        "asserts": "sidecar.start новой версии = sidecar.start прежней + args.by с допуском 0,05 с; snapStart по транскрипту сообщает mid_start — true даёт предупреждение в отчёте, не провал; нет транскрипта — предупреждение не считается, отчёт пишет «не проверено: граница по транскрипту», rc 3 это не вызывает (транскрипта в needs нет)",
+        "red_before": "на текущей версии start ещё не сдвинут, разница равна args.by; при args.by = 0 или в пределах допуска проверка зелёная до правки — просьба пустая, отказ"
+      }
+    },
+    {
+      "name": "shift_end",
+      "changes": "Конец клипа в исходнике сдвигается на args.by секунд (минус — раньше); начало, раскладка и всё остальное остаются.",
+      "station": {
+        "file": "scripts/cut.mjs",
+        "invoke": "node scripts/cut.mjs <segments.json> <source> --only NN --new-version --end <sidecar.end основы + args.by>"
+      },
+      "at": "moment",
+      "at_role": "pointer",
+      "args": {
+        "by": {
+          "type": "number"
+        }
+      },
+      "touches": [
+        "bounds"
+      ],
+      "reach": {
+        "fresh_clip": true
+      },
+      "check": {
+        "kind": "machine",
+        "needs": [],
+        "computed_by": [
+          {
+            "module": "scripts/lib/requests.mjs",
+            "fn": "factsMatch",
+            "status": "exists"
+          },
+          {
+            "module": "scripts/lib/clip-bounds.mjs",
+            "fn": "snapEnd",
+            "status": "exists"
+          }
+        ],
+        "asserts": "sidecar.end новой версии = sidecar.end прежней + args.by с допуском 0,05 с; snapEnd по транскрипту сообщает mid_end — true даёт предупреждение в отчёте, не провал; нет транскрипта — предупреждение не считается, отчёт пишет «не проверено: граница по транскрипту», rc 3 это не вызывает (транскрипта в needs нет)",
+        "red_before": "на текущей версии end ещё не сдвинут, разница равна args.by; при args.by = 0 или в пределах допуска проверка зелёная до правки — просьба пустая, отказ"
+      }
+    },
+    {
+      "name": "reframe",
+      "changes": "Раскладка кадра клипа: layout (crop — окно 9:16 за спикером, fit — кадр целиком на размытом фоне, none — без перекадрирования) и для crop центр окна crop_x, доля ширины исходника; границы остаются.",
+      "station": {
+        "file": "scripts/cut.mjs",
+        "invoke": "node scripts/cut.mjs <segments.json> <source> --only NN --new-version --layout <args.layout> [--crop-x <args.crop_x>]"
+      },
+      "at": "whole",
+      "at_role": "scope",
+      "args": {
+        "layout": {
+          "type": "enum",
+          "values": [
+            "crop",
+            "fit",
+            "none"
+          ]
+        },
+        "crop_x": {
+          "type": "number",
+          "optional": true
+        }
+      },
+      "touches": [
+        "layout"
+      ],
+      "reach": {
+        "fresh_clip": true
+      },
+      "check": {
+        "kind": "machine",
+        "needs": [],
+        "computed_by": [
+          {
+            "module": "scripts/lib/requests.mjs",
+            "fn": "factsMatch",
+            "status": "exists"
+          },
+          {
+            "module": "scripts/lib/clip-layout.mjs",
+            "fn": "LAYOUTS",
+            "status": "exists"
+          },
+          {
+            "module": "scripts/lib/clip-layout.mjs",
+            "fn": "cropCenter",
+            "status": "exists"
+          }
+        ],
+        "asserts": "sidecar.layout новой версии = args.layout; для crop с args.crop_x — |sidecar.crop_x − args.crop_x| ≤ 0,01",
+        "red_before": "на текущей версии sidecar.layout (и crop_x) ≠ запрошенных; совпали уже сейчас — зелёная до правки, отказ: замечание не про раскладку или проверка не видит дефект"
+      }
+    },
+    {
+      "name": "fix_loudness",
+      "changes": "Громкость клипа пересчитывается к цели config/audio.json (двухпроходный loudnorm cut); цель не меняется — она решение владельца, а не ход; границы и раскладка — из версии-основы.",
+      "station": {
+        "file": "scripts/cut.mjs",
+        "invoke": "node scripts/cut.mjs <segments.json> <source> --only NN --new-version"
+      },
+      "at": "whole",
+      "at_role": "scope",
+      "args": {},
+      "touches": [
+        "loudness"
+      ],
+      "reach": {
+        "fresh_clip": false,
+        "when": [
+          "config/audio.json (цель или допуск) изменён владельцем после рендера клипа: замер клипа вне нового допуска"
+        ]
+      },
+      "check": {
+        "kind": "machine",
+        "needs": [
+          "ffmpeg"
+        ],
+        "computed_by": [
+          {
+            "module": "scripts/lib/measure.mjs",
+            "fn": "measureLoudness",
+            "status": "exists"
+          },
+          {
+            "module": "scripts/lib/loudnorm.mjs",
+            "fn": "loudnessVerdict",
+            "status": "exists"
+          },
+          {
+            "module": "scripts/lib/loudnorm.mjs",
+            "fn": "loadAudioConfig",
+            "status": "exists"
+          }
+        ],
+        "asserts": "loudnessVerdict(measureLoudness(mp4 новой версии), loadAudioConfig()).ok — интегральная громкость в пределах tolerance_lu от цели",
+        "red_before": "замер текущей версии вне допуска; в допуске — зелёная до правки, отказ: «тихо» или «громко» — вкус владельца, а не отклонение от цели, и меняется он через config/audio.json, не через клип. На свежем клипе нынешнего cut проверка зелёная всегда (под именем clip-NN.mp4 лежит только клип, прошедший повторный замер), клип с loudness.skipped (silence, no_audio) ход не лечит — нормализовать нечего: просьба к нему отказ rc 2 до проверки и до новой версии, а не rc 3 и не rc 1"
+      }
+    },
+    {
+      "name": "tighten_pauses",
+      "changes": "Мёртвый эфир на отрезке at.from–at.to вырезается станцией джамп-катов (jumpcut.mjs с флагами отрезка, расширение jumpcut_span); остальное не трогается.",
+      "station": {
+        "file": "scripts/jumpcut.mjs",
+        "invoke": "node scripts/jumpcut.mjs <clip-NN-vJ.mp4> --new-version --from <at.from> --to <at.to>"
+      },
+      "at": "span",
+      "at_role": "scope",
+      "args": {},
+      "touches": [
+        "pace"
+      ],
+      "reach": {
+        "fresh_clip": true
+      },
+      "check": {
+        "kind": "owner_clip",
+        "clip": "Отрезок at.from–at.to прежней и новой версии подряд, без вставок и правок поверх; владелец подписывает или возвращает.",
+        "why_not_machine": "единой мерки «лишняя пауза» нет: порог тишины jumpcut калибруется под громкость каждого файла, а граница «длинно» — вкус владельца",
+        "red_before": "до правки красным служит замечание владельца о версии base (отпечаток base.sha256 записан); после правки sha256 новой версии равен sha256 прежней — перегенерация ничего не изменила, отказ без клипа на подпись"
+      }
+    }
+  ]
+}

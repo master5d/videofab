@@ -1,0 +1,14 @@
+{
+  "name": "video-fab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Command-line tools that turn a long recording into short vertical clips, with a local review page",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.2"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\""
+  }
+}

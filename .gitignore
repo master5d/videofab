@@ -1,0 +1,12 @@
+# recordings, clips and decisions stay local
+/out/
+/data/
+/promo/public/
+*.mp4
+!tests/fixtures/**/*.mp4
+
+node_modules/
+__pycache__/
+
+.env*
+!.env.example

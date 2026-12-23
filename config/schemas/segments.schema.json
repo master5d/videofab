@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "segments.json",
+  "description": "Кандидаты клипов: выход curate, вход cut и смотровой. Держит нынешний формат (ранние прогоны без отметок кадров и фраз тоже проходят): обязательны только clips[].start и clips[].end, остальное — типы, если поле есть. Лишние поля не запрещены. Писать — curate (проверка при записи); читать с проверкой — cut, смотровая, curate --frames-only.",
+  "type": "object",
+  "required": [
+    "clips"
+  ],
+  "properties": {
+    "source": {
+      "type": "string",
+      "description": "путь transcript.json, из которого отобраны клипы"
+    },
+    "model": {
+      "type": "string",
+      "description": "пул гейтвея, которым отбирали"
+    },
+    "reprompt": {
+      "type": "string",
+      "description": "директива владельца при --reprompt"
+    },
+    "video": {
+      "type": "string",
+      "description": "исходник, по которому смотрели кадры (curate --video)"
+    },
+    "framesPool": {
+      "type": "string"
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/clip"
+      }
+    }
+  },
+  "$defs": {
+    "clip": {
+      "description": "Один кандидат. Тексты могут быть null (куратор не дал): cut и смотровая читают их через ??.",
+      "type": "object",
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "description": "секунды исходника; после curate — начало фразы"
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hook": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cta": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rationale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "hook_score": {
+          "type": "number"
+        },
+        "flow_score": {
+          "type": "number"
+        },
+        "payoff_score": {
+          "type": "number"
+        },
+        "start_curated": {
+          "type": "number",
+          "description": "старт куратора до сдвига к началу фразы"
+        },
+        "mid_start": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "false — с начала фразы, true — начало не найдено, null — рядом нет пунктуации"
+        },
+        "end_curated": {
+          "type": "number"
+        },
+        "mid_end": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "frames": {
+          "$ref": "#/$defs/frames"
+        }
+      }
+    },
+    "frames": {
+      "description": "Отметки кадров (curate --video): либо отметки, либо {error} — ни один кадр не разобран.",
+      "type": "object",
+      "properties": {
+        "no_face": {
+          "type": "boolean"
+        },
+        "onscreen_text": {
+          "type": "boolean"
+        },
+        "faces_source": {
+          "enum": [
+            "local",
+            "vision"
+          ]
+        },
+        "head_bbox": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "hook_head_bbox": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "hook_head_bbox_error": {
+          "type": "string"
+        },
+        "hook_window_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source_subtitle_band": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.75,
+          "maximum": 1
+        },
+        "subtitle_band_error": {
+          "type": "string"
+        },
+        "speaker_x": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "центры головы говорящего, доли ширины кадра"
+        },
+        "looked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "of": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

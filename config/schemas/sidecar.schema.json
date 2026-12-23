@@ -1,0 +1,753 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sidecar ролика",
+  "description": "Sidecar рядом с роликом (<имя>.json): провенанс и метаданные публикации. Корень — общее ядро для всех станций: обязателен synthetic, поля cut описаны типами, если они есть; поля других станций (промо, обложка, B-roll, иллюстрации, 3D) схема не запрещает. $defs/clip — то, что обязан написать cut. Одна дверь записи — scripts/lib/sidecar.mjs.",
+  "type": "object",
+  "required": [
+    "synthetic"
+  ],
+  "properties": {
+    "vocab_mask": {
+      "type": "object",
+      "required": [
+        "name",
+        "subtitle_matches",
+        "audio",
+        "muted_intervals",
+        "zero_length"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audio": {
+          "enum": [
+            "disabled",
+            "no_words",
+            "no_audio",
+            "no_matches",
+            "silence"
+          ]
+        },
+        "muted_intervals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "zero_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "synthetic": {
+      "type": "boolean",
+      "description": "false — клип вырезан из живой записи, true — собран движком или сгенерирован"
+    },
+    "title": {
+      "type": "string"
+    },
+    "hook": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "start": {
+      "type": "number",
+      "minimum": 0
+    },
+    "end": {
+      "type": "number",
+      "minimum": 0
+    },
+    "source": {
+      "type": "string",
+      "description": "абсолютный путь исходника"
+    },
+    "rights": {
+      "enum": [
+        "own",
+        "licensed",
+        "public-domain",
+        "open-access"
+      ]
+    },
+    "rights_source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "graph": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license_class": {
+      "type": "string",
+      "minLength": 1
+    },
+    "elapsed_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "type": "string"
+    },
+    "lf_source": {
+      "type": "object",
+      "required": [
+        "slug",
+        "markdown_sha256"
+      ],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1
+        },
+        "markdown_sha256": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "layout": {
+      "enum": [
+        "crop",
+        "fit",
+        "split",
+        "none"
+      ]
+    },
+    "follow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detector",
+        "fps",
+        "samples",
+        "found",
+        "knots"
+      ],
+      "properties": {
+        "detector": {
+          "enum": [
+            "yunet-2023mar",
+            "file"
+          ]
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 1
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "found": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "knots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 80,
+          "items": {
+            "type": "object",
+            "required": [
+              "t",
+              "x"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "v": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "dead_zone": {
+          "type": "number"
+        },
+        "max_speed": {
+          "type": "number"
+        },
+        "travel": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_dev": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "split_ranges": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Диапазоны SPLIT в секундах от начала клипа и ордината шва в пикселях выхода.",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "seam_y"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0
+          },
+          "seam_y": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1919
+          }
+        }
+      }
+    },
+    "speaker_cuts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "speaker",
+          "crop_x"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0
+          },
+          "speaker": {
+            "type": "string",
+            "minLength": 1
+          },
+          "crop_x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "punch_in": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "t",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "t": {
+            "type": "number",
+            "minimum": 0
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "hook_behind": {
+      "const": true,
+      "description": "Хук-титр вжат за субъектом: поверх хука в его окне лежит человек по маске (cut --hook-behind, scripts/subject-mask.py). Ключа нет — хук поверх кадра."
+    },
+    "head_bbox": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "description": "Рамки головы [x1,y1,x2,y2] в долях выходного кадра"
+    },
+    "source_subtitle_band": {
+      "type": "number",
+      "minimum": 0.75,
+      "maximum": 1,
+      "description": "Верх удалённой полосы в долях высоты исходника"
+    },
+    "crop_x": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "центр окна 9:16 за спикером, доли ширины"
+    },
+    "replaces": {
+      "type": "object",
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^clip-[0-9]{2,}(-v([2-9]|[1-9][0-9]+))?\\.mp4$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "tightened": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "removed_s"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "number",
+          "minimum": 0
+        },
+        "to": {
+          "type": "number",
+          "minimum": 0
+        },
+        "removed_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "repacked": {
+      "$ref": "#/$defs/repack_facts"
+    },
+    "pro_suggested": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/repack_facts"
+        },
+        {
+          "$ref": "#/$defs/clip_file_digest"
+        }
+      ],
+      "required": [
+        "at"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        }
+      }
+    },
+    "focus_x": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "горизонтальный фокус обложки, доля ширины"
+    },
+    "focus_y": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "вертикальный фокус обложки, доля высоты"
+    },
+    "windows": {
+      "type": "object",
+      "description": "Окна обложки вокруг точки фокуса в пикселях канвы.",
+      "required": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "properties": {
+        "16:9": {
+          "$ref": "#/$defs/thumbnail_window"
+        },
+        "9:16": {
+          "$ref": "#/$defs/thumbnail_window"
+        },
+        "1:1": {
+          "$ref": "#/$defs/thumbnail_window"
+        }
+      }
+    },
+    "loudness": {
+      "$ref": "#/$defs/loudness"
+    },
+    "synthetic_basis": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "synthetic_assumed": {
+      "type": "boolean",
+      "description": "true — synthetic выхода принят станцией, а не объявлен входом; станция, получившая такой выход, наследует допущение дальше (synthetic_basis ведёт цепочку), чтобы вторая станция не приняла его за знание. Ключа нет — допущения не было"
+    },
+    "measured": {
+      "$ref": "#/$defs/measured"
+    },
+    "cta": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cta_type": {
+      "enum": [
+        "link",
+        "follow",
+        "question",
+        "next"
+      ]
+    },
+    "source_unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "метка урока, из которого вырезан клип"
+    },
+    "commerce": {
+      "type": "boolean"
+    },
+    "render_substituted": {
+      "type": "string",
+      "minLength": 1,
+      "description": "путь подмены рендера из VF_REMOTION_CLI: ролик собран НЕ настоящим Remotion, судить по кадрам и публиковать нельзя. Ключа нет — рендер настоящий"
+    },
+    "frame_sheet": {
+      "type": "object",
+      "description": "лист кадров и стоп-кадры рядом с роликом: имена файлов относительно каталога ролика; при сбое сборки — только error (лист — советующая помощь осмотру, станцию не роняет)",
+      "properties": {
+        "filter": {
+          "type": "string"
+        },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "t": {
+                "type": "number"
+              },
+              "file": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "t",
+              "file"
+            ]
+          }
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "clip_file_digest": {
+      "type": "object",
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^clip-[0-9]{2,}-v([2-9]|[1-9][0-9]+)\\.mp4$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "repack_facts": {
+      "type": "object",
+      "required": [
+        "removed_s",
+        "seams",
+        "zoom",
+        "vignette",
+        "titles"
+      ],
+      "properties": {
+        "removed_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seams": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "zoom": {
+          "type": "object",
+          "required": [
+            "base",
+            "seam"
+          ],
+          "properties": {
+            "base": {
+              "type": "number",
+              "minimum": 1
+            },
+            "seam": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "vignette": {
+          "type": "boolean"
+        },
+        "titles": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "word",
+              "word_index",
+              "t"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1
+              },
+              "word_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "t": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "thumbnail_window": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "clip": {
+      "title": "sidecar клипа cut",
+      "description": "Ядро плюс поля, которые cut пишет всегда.",
+      "allOf": [
+        {
+          "$ref": "#"
+        }
+      ],
+      "required": [
+        "title",
+        "hook",
+        "description",
+        "tags",
+        "score",
+        "start",
+        "end",
+        "source",
+        "layout",
+        "loudness"
+      ]
+    },
+    "loudness": {
+      "description": "Громкость клипа: цель всегда; замеры — если нормализация шла; skipped — если не шла.",
+      "type": "object",
+      "required": [
+        "target_lufs"
+      ],
+      "properties": {
+        "target_lufs": {
+          "type": "number"
+        },
+        "source_lufs": {
+          "type": "number"
+        },
+        "lufs": {
+          "type": "number"
+        },
+        "true_peak": {
+          "type": "number"
+        },
+        "mode": {
+          "enum": [
+            "linear",
+            "dynamic",
+            null
+          ],
+          "description": "режим второго прохода loudnorm по отчёту ffmpeg; null — в отчёте его нет"
+        },
+        "skipped": {
+          "enum": [
+            "silence",
+            "no_audio"
+          ]
+        }
+      }
+    },
+    "measured": {
+      "description": "Замер готового файла после станции: ffprobe и общий замер громкости (scripts/lib/measure.mjs) по файлу, который лёг под своим именем, и вердикт verified против ожидаемого станции (expected). Станция пишет запись только после сверки; расхождение — код 1 с именем поля, файл остаётся черновиком. lufs и true_peak — если у файла есть звук с измеримой громкостью (цифровая тишина и файл без дорожки их не имеют).",
+      "type": "object",
+      "required": [
+        "verified",
+        "duration_s",
+        "size_bytes",
+        "width",
+        "height",
+        "fps",
+        "video_codec",
+        "audio_codec"
+      ],
+      "properties": {
+        "verified": {
+          "type": "boolean",
+          "description": "замер сошёлся с ожидаемым станции"
+        },
+        "duration_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "длительность контейнера, с"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "video_codec": {
+          "type": "string"
+        },
+        "pix_fmt": {
+          "type": "string"
+        },
+        "audio_codec": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "null — в файле нет звуковой дорожки"
+        },
+        "lufs": {
+          "type": "number",
+          "description": "интегральная громкость, LUFS"
+        },
+        "true_peak": {
+          "type": "number",
+          "description": "true peak, dBTP"
+        },
+        "expected": {
+          "type": "object",
+          "description": "ожидание станции, против которого шла сверка: число с допуском {target, tolerance}, потолок {max}, либо точное значение; null — «этого быть не должно»"
+        }
+      }
+    }
+  }
+}

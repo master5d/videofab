@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verdicts.json",
+  "type": "object",
+  "required": [
+    "clips"
+  ],
+  "properties": {
+    "clips": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^clip-\\d+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "parts": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9._-]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/partEntry"
+      }
+    },
+    "notes": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^clip-\\d+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/note"
+        }
+      },
+      "description": "замечания по клипам в порядке записи; дописывает только lib/verdicts.mjs, под замком, по свежему чтению; новый вердикт их не трогает, и они не трогают вердикты"
+    }
+  },
+  "$defs": {
+    "partVote": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "reason",
+        "at",
+        "sha256",
+        "size"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "partEntry": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/partVote"
+        }
+      ],
+      "required": [
+        "history"
+      ],
+      "properties": {
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/partVote"
+          }
+        }
+      }
+    },
+    "note": {
+      "description": "Замечание владельца к клипу. t — секунды от начала клипа; at — время записи; requests — проверяемые просьбы, которые закрывает владелец.",
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "t": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000,
+          "pattern": "\\S",
+          "description": "непустая: хотя бы один символ не из пробельных (пустая и пробельная строки не проходят)"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/request"
+          }
+        },
+        "closed": {
+          "$ref": "#/$defs/closure"
+        }
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "closure": {
+      "type": "object",
+      "required": [
+        "by",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "const": "owner"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "id",
+        "move",
+        "at",
+        "args",
+        "not_asked",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^r[1-9][0-9]*$"
+        },
+        "move": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "object"
+        },
+        "args": {
+          "type": "object"
+        },
+        "not_asked": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "enum": [
+            "open",
+            "addressed",
+            "closed"
+          ]
+        },
+        "base": {
+          "type": "object",
+          "required": [
+            "version",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "before",
+            "after",
+            "version"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "before": {
+              "const": "fail"
+            },
+            "after": {
+              "enum": [
+                "pass",
+                "awaiting_owner"
+              ]
+            },
+            "version": {
+              "$ref": "#/$defs/version"
+            }
+          }
+        },
+        "closed": {
+          "$ref": "#/$defs/closure"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "verdict"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "approve",
+            "reject"
+          ],
+          "description": "единственная дверь к публикации — явный approve"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "отпечаток mp4 на момент вердикта; null — файла не было"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0,
+          "description": "вердикт старого вида: размер mp4 вместо sha256"
+        },
+        "start": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/historyItem"
+          },
+          "description": "все вердикты клипа по порядку записи, последний совпадает с верхней записью; дописывает только смотровая, под замком, по свежему чтению"
+        }
+      }
+    },
+    "historyItem": {
+      "description": "Одна строка истории: время, вердикт, причина и отпечаток клипа на тот момент — те же поля и смысл, что у верхней записи.",
+      "type": "object",
+      "required": [
+        "verdict"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "отпечаток mp4 на момент вердикта; null — файла не было"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0,
+          "description": "строка из вердикта старого вида: размер mp4 вместо sha256"
+        },
+        "start": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

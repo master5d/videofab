@@ -1,0 +1,48 @@
+{
+  "name": "video-fab-promo",
+  "version": "0.1.0",
+  "description": "Promo clip template for video-fab: a 1080x1920 Remotion composition",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@remotion/cli": "4.0.489",
+    "@remotion/tailwind-v4": "4.0.489",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.489",
+    "tailwindcss": "4.0.0"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.546",
+    "@types/react": "19.2.7",
+    "@types/web": "0.0.166",
+    "eslint": "9.39.5",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "overrides": {
+    "@eslint/plugin-kit": "^0.3.4",
+    "brace-expansion": "^5.0.9",
+    "nanoid": "^3.3.17",
+    "js-yaml": "^4.3.1",
+    "fast-uri": "^3.1.5",
+    "ws": "^8.23.0",
+    "zod": "^4.6.6",
+    "cross-spawn": "^7.1.1",
+    "@remotion/studio": {
+      "semver": "^7.8.6"
+    },
+    "@remotion/studio-server": {
+      "semver": "^7.8.6"
+    }
+  }
+}
